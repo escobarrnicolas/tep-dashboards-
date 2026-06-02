@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rentabilidad por Cliente — tep. junio 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --border: #e0ddd6;
+    --text: #1a1a18;
+    --muted: #6b6960;
+    --green-bg: #e8f5e2;
+    --green: #2d6a1f;
+    --red-bg: #fdecea;
+    --red: #a32020;
+    --neu-bg: #eeede8;
+    --neu: #5a5950;
+    --accent: #1a1a18;
+  }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 48px 32px;
+    min-height: 100vh;
+  }
+
+  header {
+    margin-bottom: 40px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 24px;
+  }
+
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    font-size: 28px;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    margin-bottom: 4px;
+  }
+
+  h1 span { font-weight: 500; }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 36px;
+  }
+
+  .metric {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+  }
+
+  .metric-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+
+  .metric-value {
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .metric.green { background: var(--green-bg); border-color: #b8dba8; }
+  .metric.green .metric-value { color: var(--green); }
+  .metric.red { background: var(--red-bg); border-color: #f5c0bb; }
+  .metric.red .metric-value { color: var(--red); }
+
+  .section-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 16px 0 8px;
+    border-bottom: 0.5px solid var(--border);
+    margin-bottom: 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-bottom: 8px;
+  }
+
+  thead th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--muted);
+    text-align: right;
+    padding: 8px 10px;
+    border-bottom: 0.5px solid var(--border);
+    white-space: nowrap;
+    letter-spacing: 0.04em;
+  }
+
+  thead th:first-child { text-align: left; }
+
+  tbody td {
+    padding: 9px 10px;
+    border-bottom: 0.5px solid var(--border);
+    text-align: right;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+  }
+
+  tbody td:first-child {
+    text-align: left;
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 400;
+    font-size: 13px;
+  }
+
+  tbody td.fee {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  tbody td.costo-total {
+    color: var(--text);
+  }
+
+  tbody tr:hover td { background: #f9f8f4; }
+
+  .badge {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  .badge.pos { background: var(--green-bg); color: var(--green); }
+  .badge.neg { background: var(--red-bg); color: var(--red); }
+  .badge.neu { background: var(--neu-bg); color: var(--neu); }
+
+  .margen-pos { color: var(--green); font-weight: 500; }
+  .margen-neg { color: var(--red); font-weight: 500; }
+
+  .card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 32px;
+  }
+
+  .conclusiones {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    margin-top: 32px;
+  }
+
+  .conclusiones h2 {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .conclusiones ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .conclusiones li {
+    font-size: 13px;
+    line-height: 1.6;
+    padding-left: 16px;
+    position: relative;
+    color: var(--text);
+  }
+
+  .conclusiones li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .nota {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+    margin-top: 12px;
+    line-height: 1.6;
+    padding: 12px 16px;
+    background: var(--bg);
+    border-radius: 6px;
+  }
+
+  @media (max-width: 900px) {
+    body { padding: 24px 16px; }
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+    table { font-size: 11px; }
+    thead th, tbody td { padding: 7px 6px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="eyebrow">análisis interno — no compartir</p>
+  <h1>Rentabilidad por cliente — <span>tep.</span></h1>
+  <p class="subtitle">Junio 2026 · Costo directo de equipo asignado por cuenta</p>
+</header>
+
+<div class="metrics">
+  <div class="metric">
+    <div class="metric-label">Fee total junio</div>
+    <div class="metric-value">$11.227.556</div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">Costo equipo directo</div>
+    <div class="metric-value">$11.180.000</div>
+  </div>
+  <div class="metric green">
+    <div class="metric-label">Cuentas rentables</div>
+    <div class="metric-value">11 / 22</div>
+  </div>
+  <div class="metric red">
+    <div class="metric-label">Cuentas deficitarias</div>
+    <div class="metric-value">11 / 22</div>
+  </div>
+</div>
+
+<div class="card">
+  <div style="padding: 0 16px;">
+    <div class="section-label">Alta demanda — con PM + editores + audiovisual</div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Cliente</th>
+        <th>CM</th><th>DG</th><th>PM</th><th>Editores</th><th>Facu/Mart.</th><th>Ema</th>
+        <th>Fee</th><th>Costo total</th><th>Margen</th><th>%</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Neostar Alco</td><td>$94k</td><td>$141k</td><td>$277k</td><td>$309k</td><td>$80k</td><td>—</td><td class="fee">$896.894</td><td class="costo-total">$901.000</td><td class="margen-neg">-$4.106</td><td><span class="badge neg">0%</span></td></tr>
+      <tr><td>Neostar Xinoxia</td><td>$140k</td><td>$141k</td><td>$277k</td><td>$309k</td><td>$80k</td><td>—</td><td class="fee">$896.894</td><td class="costo-total">$947.000</td><td class="margen-neg">-$50.106</td><td><span class="badge neg">-6%</span></td></tr>
+      <tr><td>Neostar ByD</td><td>$140k</td><td>$141k</td><td>$277k</td><td>$309k</td><td>$80k</td><td>—</td><td class="fee">$601.289</td><td class="costo-total">$947.000</td><td class="margen-neg">-$345.711</td><td><span class="badge neg">-58%</span></td></tr>
+      <tr><td>Cascos Vértigo</td><td>$140k</td><td>$121k</td><td>—</td><td>$347k</td><td>$120k</td><td>$125k</td><td class="fee">$600.981</td><td class="costo-total">$853.000</td><td class="margen-neg">-$252.019</td><td><span class="badge neg">-42%</span></td></tr>
+      <tr><td>Maropor</td><td>$150k</td><td>$141k</td><td>—</td><td>$162k</td><td>—</td><td>—</td><td class="fee">$708.408</td><td class="costo-total">$453.000</td><td class="margen-pos">+$255.408</td><td><span class="badge pos">36%</span></td></tr>
+    </tbody>
+  </table>
+
+  <div style="padding: 0 16px;">
+    <div class="section-label">Media demanda</div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Cliente</th>
+        <th>CM</th><th>DG</th><th>PM</th><th>Editores</th><th>Facu/Mart.</th><th>Ema</th>
+        <th>Fee</th><th>Costo total</th><th>Margen</th><th>%</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>MGYA</td><td>$94k</td><td>$141k</td><td>$277k</td><td>$185k</td><td>—</td><td>—</td><td class="fee">$629.815</td><td class="costo-total">$697.000</td><td class="margen-neg">-$67.185</td><td><span class="badge neg">-11%</span></td></tr>
+      <tr><td>Illinois</td><td>$94k</td><td>$141k</td><td>$277k</td><td>$116k</td><td>—</td><td>—</td><td class="fee">$549.069</td><td class="costo-total">$628.000</td><td class="margen-neg">-$78.931</td><td><span class="badge neg">-14%</span></td></tr>
+      <tr><td>DL&amp;S</td><td>$94k</td><td>$121k</td><td>—</td><td>$116k</td><td>—</td><td>$125k</td><td class="fee">$385.000</td><td class="costo-total">$456.000</td><td class="margen-neg">-$71.000</td><td><span class="badge neg">-18%</span></td></tr>
+      <tr><td>Gatti Repuestos</td><td>$94k</td><td>$100k</td><td>—</td><td>$116k</td><td>—</td><td>$125k</td><td class="fee">$502.584</td><td class="costo-total">$435.000</td><td class="margen-pos">+$67.584</td><td><span class="badge pos">13%</span></td></tr>
+      <tr><td>La Carolina</td><td>$94k</td><td>$121k</td><td>—</td><td>$116k</td><td>—</td><td>—</td><td class="fee">$587.481</td><td class="costo-total">$331.000</td><td class="margen-pos">+$256.481</td><td><span class="badge pos">44%</span></td></tr>
+      <tr><td>Transcal</td><td>$94k</td><td>$88k</td><td>—</td><td>$116k</td><td>—</td><td>—</td><td class="fee">$522.745</td><td class="costo-total">$298.000</td><td class="margen-pos">+$224.745</td><td><span class="badge pos">43%</span></td></tr>
+      <tr><td>Indell</td><td>—</td><td>$88k</td><td>—</td><td>—</td><td>—</td><td>$125k</td><td class="fee">$550.000</td><td class="costo-total">$213.000</td><td class="margen-pos">+$337.000</td><td><span class="badge pos">61%</span></td></tr>
+      <tr><td>Cascos Axor</td><td>$140k</td><td>$121k</td><td>—</td><td>$116k</td><td>—</td><td>$125k</td><td class="fee">$550.844</td><td class="costo-total">$502.000</td><td class="margen-pos">+$48.844</td><td><span class="badge pos">9%</span></td></tr>
+    </tbody>
+  </table>
+
+  <div style="padding: 0 16px;">
+    <div class="section-label">Baja demanda</div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Cliente</th>
+        <th>CM</th><th>DG</th><th>PM</th><th>Editores</th><th>Facu/Mart.</th><th>Ema</th>
+        <th>Fee</th><th>Costo total</th><th>Margen</th><th>%</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Medical Supplies</td><td>$150k</td><td>$141k</td><td>—</td><td>$116k</td><td>—</td><td>—</td><td class="fee">$326.317</td><td class="costo-total">$407.000</td><td class="margen-neg">-$80.683</td><td><span class="badge neg">-25%</span></td></tr>
+      <tr><td>Dr. Figueroa</td><td>$140k</td><td>$141k</td><td>—</td><td>$116k</td><td>—</td><td>—</td><td class="fee">$483.995</td><td class="costo-total">$397.000</td><td class="margen-pos">+$86.995</td><td><span class="badge pos">18%</span></td></tr>
+      <tr><td>Dr. Corbelli</td><td>$140k</td><td>$141k</td><td>—</td><td>$116k</td><td>—</td><td>—</td><td class="fee">$400.614</td><td class="costo-total">$397.000</td><td class="margen-pos">+$3.614</td><td><span class="badge neu">1%</span></td></tr>
+      <tr><td>Dr. Cambuzzano</td><td>$140k</td><td>$141k</td><td>—</td><td>$116k</td><td>—</td><td>—</td><td class="fee">$480.260</td><td class="costo-total">$397.000</td><td class="margen-pos">+$83.260</td><td><span class="badge pos">17%</span></td></tr>
+      <tr><td>MM Bioenergia</td><td>$94k</td><td>$141k</td><td>—</td><td>$116k</td><td>—</td><td>—</td><td class="fee">$330.822</td><td class="costo-total">$351.000</td><td class="margen-neg">-$20.178</td><td><span class="badge neg">-6%</span></td></tr>
+      <tr><td>Sugarosa</td><td>$140k</td><td>$121k</td><td>—</td><td>$116k</td><td>$60k</td><td>—</td><td class="fee">$464.776</td><td class="costo-total">$437.000</td><td class="margen-pos">+$27.776</td><td><span class="badge pos">6%</span></td></tr>
+      <tr><td>Bambino</td><td>$94k</td><td>$88k</td><td>—</td><td>$116k</td><td>—</td><td>—</td><td class="fee">$421.180</td><td class="costo-total">$298.000</td><td class="margen-pos">+$123.180</td><td><span class="badge pos">29%</span></td></tr>
+      <tr><td>Raíces Alvear</td><td>$140k</td><td>$88k</td><td>—</td><td>$116k</td><td>$125k</td><td>—</td><td class="fee">$543.000</td><td class="costo-total">$469.000</td><td class="margen-pos">+$74.000</td><td><span class="badge pos">14%</span></td></tr>
+      <tr><td>Email mkt (Vértigo+Axor)</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>$125k</td><td class="fee">$195.588</td><td class="costo-total">$125.000</td><td class="margen-pos">+$70.588</td><td><span class="badge pos">36%</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="nota" style="margin: 0 16px 16px;">
+    Costos de equipo: CM freelance (costo directo) + DG proporcional por cuentas cubiertas + Lisandro PM dividido entre 5 cuentas ($277k c/u) + editores distribuidos por peso de demanda de video (Neostar 40%, Vértigo 15%, MGYA 8%, Maropor 7%, Sugarosa 5%, resto prorrateado) + Emanuel en cuentas con Ads/email ($125k c/u). No incluye gastos operativos ni admin.
+  </div>
+</div>
+
+<div class="conclusiones">
+  <h2>Conclusiones</h2>
+  <ul>
+    <li><strong>Neostar ByD</strong> es el cliente más deficitario (-58%). El fee quedó desactualizado respecto al equipo que consume — comparte PM, DG y editores con las otras dos marcas Neostar a igual costo.</li>
+    <li><strong>Cascos Vértigo</strong> aparece deficitario (-42%) en el fee base, pero genera extras regulares (jornadas audiovisuales) que compensan. El fee base debería subir en la próxima actualización.</li>
+    <li><strong>MGYA e Illinois</strong> son deficitarias porque Lisandro como PM pesa mucho sobre fees medianos. Si Lisandro se libera de alguna de estas cuentas mejoran automáticamente.</li>
+    <li><strong>Medical Supplies empresa</strong> (-25%) tiene el fee más bajo de toda la cartera para el equipo que lleva. Lucía + Jazmín + editores superan lo que paga.</li>
+    <li><strong>Los más rentables</strong> son Indell (61%), La Carolina (44%), Transcal (43%) y Bambino (29%) — cuentas simples con equipo liviano.</li>
+    <li><strong>DL&S</strong> con la bonificación del 30% este mes queda en -18%. Volver al fee de $550k desde julio lo lleva a terreno positivo.</li>
+  </ul>
+</div>
+
+</body>
+</html>
